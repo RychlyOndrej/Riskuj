@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máme rádi Česko – Kvíz</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #FFD700;
+  --dark: #080c1a;
+  --c1:#e74c3c; --c2:#3498db; --c3:#2ecc71; --c4:#f39c12; --c5:#9b59b6; --c6:#1abc9c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Outfit',sans-serif;
+  background: radial-gradient(ellipse at 20% 20%, #0d1b4b 0%, #080c1a 55%, #1a0808 100%);
+  color:white; min-height:100vh; overflow-x:hidden;
+}
+
+/* ── BG ANIMATION ── */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.15;animation:drift 20s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:#003399;top:-100px;left:-100px;animation-delay:0s;}
+.orb2{width:400px;height:400px;background:#D7141A;bottom:-100px;right:-100px;animation-delay:-7s;}
+.orb3{width:300px;height:300px;background:#FFD700;top:50%;left:50%;animation-delay:-13s;}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-20px) scale(1.05);}66%{transform:translate(-20px,30px) scale(0.95);}}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:flex;}
+
+/* ── SETUP SCREEN ── */
+#setup-screen{flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;}
+.logo{text-align:center;margin-bottom:2.5rem;}
+.logo h1{
+  font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;
+  background:linear-gradient(135deg,#fff 0%,#FFD700 40%,#fff 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:-1px;line-height:1;
+}
+.logo .subtitle{font-size:1rem;color:rgba(255,255,255,0.45);letter-spacing:4px;text-transform:uppercase;margin-top:0.4rem;}
+.flag-bar{display:flex;gap:6px;justify-content:center;margin-top:1rem;}
+.flag-bar span{width:20px;height:20px;border-radius:50%;display:inline-block;}
+.fb-b{background:#003399;} .fb-w{background:#fff;} .fb-r{background:#D7141A;}
+
+.panel{
+  background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:24px;
+  padding:2.5rem;width:100%;max-width:740px;
+}
+.sec-title{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,0.4);margin-bottom:1rem;}
+
+/* Upload */
+.upload-area{
+  border:2px dashed rgba(255,255,255,0.2);border-radius:16px;padding:2rem;
+  text-align:center;cursor:pointer;transition:all 0.3s;position:relative;
+}
+.upload-area:hover,.upload-area.dragover{border-color:var(--gold);background:rgba(255,215,0,0.05);}
+.upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:2.5rem;margin-bottom:0.5rem;}
+.upload-title{font-size:1.05rem;font-weight:600;}
+.upload-sub{font-size:0.82rem;color:rgba(255,255,255,0.4);margin-top:0.25rem;}
+.file-status{margin-top:0.75rem;border-radius:12px;padding:0.9rem 1.1rem;display:none;align-items:center;gap:0.75rem;}
+.file-status.ok{background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.3);}
+.file-status.err{background:rgba(231,76,60,0.12);border:1px solid rgba(231,76,60,0.3);}
+.file-status-name{font-weight:700;}
+.file-status-sub{font-size:0.8rem;color:rgba(255,255,255,0.5);}
+.btn-tpl{
+  background:none;border:none;color:rgba(255,215,0,0.65);font-family:'Outfit',sans-serif;
+  font-size:0.85rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;
+  margin-top:0.75rem;transition:color 0.2s;
+}
+.btn-tpl:hover{color:var(--gold);}
+.divider{height:1px;background:rgba(255,255,255,0.08);margin:1.75rem 0;}
+
+/* Teams */
+.team-bar{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;}
+.btn-sm{
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);
+  color:white;border-radius:8px;padding:0.45rem 1rem;
+  font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;
+}
+.btn-sm.add:hover{background:rgba(46,204,113,0.2);border-color:#2ecc71;}
+.btn-sm.rem:hover{background:rgba(231,76,60,0.2);border-color:#e74c3c;}
+.btn-sm:disabled{opacity:0.3;cursor:not-allowed;}
+.team-count{margin-left:auto;font-size:0.82rem;color:rgba(255,255,255,0.35);}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0.8rem;margin-bottom:1.5rem;}
+.team-card{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;padding:0.9rem;
+}
+.team-card-label{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.45);margin-bottom:0.5rem;display:flex;align-items:center;gap:6px;}
+.color-dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.team-card input{
+  width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);
+  border-radius:8px;color:white;font-family:'Outfit',sans-serif;
+  font-size:1rem;font-weight:600;padding:0.55rem 0.75rem;outline:none;transition:border-color 0.2s;
+}
+.team-card input:focus{border-color:var(--gold);}
+
+.btn-start{
+  width:100%;background:linear-gradient(135deg,#FFD700,#FFA500);color:#111;
+  border:none;border-radius:16px;padding:1.1rem;
+  font-family:'Outfit',sans-serif;font-size:1.15rem;font-weight:900;
+  cursor:pointer;transition:all 0.3s;text-transform:uppercase;letter-spacing:2px;
+}
+.btn-start:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,215,0,0.35);}
+.btn-start:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── BOARD SCREEN ── */
+#board-screen{flex-direction:column;min-height:100vh;padding:1rem 1.25rem;}
+.board-topbar{display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;}
+.board-logo{font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,#fff,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.btn-newgame{
+  margin-left:auto;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);
+  color:rgba(255,255,255,0.7);border-radius:10px;padding:0.4rem 1rem;
+  font-family:'Outfit',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.2s;
+}
+.btn-newgame:hover{background:rgba(255,255,255,0.12);}
+
+/* Scoreboard */
+.scoreboard{display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-bottom:1rem;}
+.score-card{
+  background:rgba(255,255,255,0.06);backdrop-filter:blur(10px);
+  border:2px solid rgba(255,255,255,0.12);border-radius:16px;
+  padding:0.75rem 1rem;display:flex;flex-direction:column;align-items:center;gap:0.4rem;min-width:130px;
+  transition:box-shadow 0.3s;
+}
+.score-card .t-name{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.score-card .t-score{font-size:2rem;font-weight:900;line-height:1;transition:transform 0.3s;}
+.score-card .t-score.flash{animation:flash 0.35s ease;}
+@keyframes flash{50%{transform:scale(1.25);}}
+.t-ctrl{display:flex;align-items:center;gap:0.3rem;}
+.t-amt{
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);
+  border-radius:7px;color:white;font-family:'Outfit',sans-serif;
+  font-size:0.9rem;font-weight:600;padding:0.25rem 0.4rem;width:60px;text-align:center;outline:none;
+}
+.t-btn{
+  width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);
+  color:white;font-size:1rem;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.t-btn.plus{background:rgba(46,204,113,0.18);}
+.t-btn.plus:hover{background:rgba(46,204,113,0.45);transform:scale(1.12);}
+.t-btn.minus{background:rgba(231,76,60,0.18);}
+.t-btn.minus:hover{background:rgba(231,76,60,0.45);transform:scale(1.12);}
+
+/* Grid */
+.q-grid{flex:1;display:grid;gap:0.6rem;align-content:start;}
+.cat-header{
+  border-radius:10px;padding:0.7rem 0.5rem;text-align:center;
+  font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-bottom:3px solid;
+}
+.q-tile{
+  background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.08);
+  border-radius:12px;min-height:65px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.3s;font-size:1.5rem;font-weight:900;
+  position:relative;overflow:hidden;user-select:none;
+}
+.q-tile::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.04),transparent);}
+.q-tile:hover:not(.used){transform:translateY(-3px) scale(1.03);box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+.q-tile.used{opacity:0.18;cursor:default;}
+.q-tile.empty{opacity:0;pointer-events:none;}
+
+/* ── QUESTION SCREEN ── */
+#question-screen{flex-direction:column;min-height:100vh;padding:1.5rem;align-items:center;}
+.q-topbar{display:flex;align-items:center;gap:1rem;width:100%;max-width:1000px;margin-bottom:2rem;}
+.btn-back{
+  background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.16);
+  color:white;border-radius:12px;padding:0.55rem 1.2rem;
+  font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;
+}
+.btn-back:hover{background:rgba(255,255,255,0.18);}
+.cat-badge{padding:0.35rem 1rem;border-radius:9999px;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.pts-badge{margin-left:auto;font-size:1.8rem;font-weight:900;color:var(--gold);}
+
+.q-body{width:100%;max-width:1000px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;}
+.q-text{font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:700;text-align:center;line-height:1.35;}
+.q-img{max-width:500px;max-height:340px;border-radius:16px;object-fit:contain;border:2px solid rgba(255,255,255,0.15);display:none;}
+
+.answer-box{
+  width:100%;background:rgba(255,215,0,0.08);border:2px solid rgba(255,215,0,0.25);
+  border-radius:20px;padding:1.5rem 2rem;text-align:center;
+  animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);display:none;
+}
+@keyframes popIn{0%{opacity:0;transform:scale(0.8);}100%{opacity:1;transform:scale(1);}}
+.ans-label{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:0.4rem;}
+.ans-text{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:900;}
+
+.q-bottom{width:100%;max-width:1000px;display:flex;flex-direction:column;align-items:center;gap:1rem;padding-bottom:1.5rem;}
+.btn-reveal{
+  background:linear-gradient(135deg,#FFD700,#FFA500);color:#111;border:none;
+  border-radius:14px;padding:0.9rem 3rem;
+  font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:900;
+  cursor:pointer;transition:all 0.3s;text-transform:uppercase;letter-spacing:2px;
+}
+.btn-reveal:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,215,0,0.4);}
+.btn-reveal.hidden{display:none;}
+
+/* Mini scoreboard on question screen */
+.mini-sb{display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;width:100%;}
+.mini-card{
+  background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.1);
+  border-radius:12px;padding:0.5rem 0.9rem;display:flex;align-items:center;gap:0.7rem;
+}
+.mini-name{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.mini-score{font-size:1.2rem;font-weight:900;margin-left:auto;}
+.mini-ctrl{display:flex;align-items:center;gap:0.3rem;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:9999;
+  padding:0.75rem 1.4rem;border-radius:12px;font-weight:700;font-size:0.95rem;
+  animation:toastIn 0.3s ease,toastOut 0.4s ease 2.6s forwards;
+  pointer-events:none;
+}
+.toast.ok{background:rgba(46,204,113,0.95);color:#fff;}
+.toast.warn{background:rgba(243,156,18,0.95);color:#fff;}
+.toast.err{background:rgba(231,76,60,0.95);color:#fff;}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px);}to{opacity:1;transform:none;}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px);}}
+</style>
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ═══════════════ SETUP ═══════════════ -->
+<div id="setup-screen" class="screen active">
+  <div class="logo">
+    <h1>Máme rádi Česko</h1>
+    <div class="subtitle">Kvízová hra</div>
+    <div class="flag-bar">
+      <span class="fb-b"></span><span class="fb-w"></span><span class="fb-r"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-title">📂 Načíst otázky</div>
+    <div class="upload-area" id="upload-area">
+      <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
+      <div class="upload-icon">📋</div>
+      <div class="upload-title">Přetáhněte soubor nebo klikněte</div>
+      <div class="upload-sub">Formáty: Excel (.xlsx / .xls) nebo CSV</div>
+    </div>
+    <div class="file-status" id="file-status">
+      <span id="fs-icon"></span>
+      <div><div class="file-status-name" id="fs-name"></div><div class="file-status-sub" id="fs-sub"></div></div>
+    </div>
+    <button class="btn-tpl" onclick="downloadTemplate()">⬇️ Stáhnout vzorový CSV soubor</button>
+
+    <div class="divider"></div>
+
+    <div class="sec-title">👥 Týmy (2–6)</div>
+    <div class="team-bar">
+      <button class="btn-sm add" id="btn-add" onclick="addTeam()">+ Přidat tým</button>
+      <button class="btn-sm rem" id="btn-rem" onclick="removeTeam()">− Odebrat tým</button>
+      <span class="team-count" id="team-count"></span>
+    </div>
+    <div class="teams-grid" id="teams-grid"></div>
+
+    <div class="divider"></div>
+    <button class="btn-start" id="btn-start" disabled onclick="startGame()">🎮 Spustit hru</button>
+  </div>
+</div>
+
+<!-- ═══════════════ BOARD ═══════════════ -->
+<div id="board-screen" class="screen" style="flex-direction:column;">
+  <div class="board-topbar">
+    <div class="board-logo">🗺️ Máme rádi Česko</div>
+    <button class="btn-newgame" onclick="confirmNewGame()">🔄 Nová hra</button>
+  </div>
+  <div class="scoreboard" id="scoreboard"></div>
+  <div class="q-grid" id="q-grid"></div>
+</div>
+
+<!-- ═══════════════ QUESTION ═══════════════ -->
+<div id="question-screen" class="screen" style="flex-direction:column;">
+  <div class="q-topbar">
+    <button class="btn-back" onclick="backToBoard()">← Zpět</button>
+    <div class="cat-badge" id="q-cat"></div>
+    <div class="pts-badge" id="q-pts"></div>
+  </div>
+  <div class="q-body">
+    <div class="q-text" id="q-text"></div>
+    <img id="q-img" class="q-img" alt="Obrázek k otázce" onerror="this.style.display='none'">
+    <div class="answer-box" id="answer-box">
+      <div class="ans-label">✓ Správná odpověď</div>
+      <div class="ans-text" id="q-ans"></div>
+    </div>
+  </div>
+  <div class="q-bottom">
+    <button class="btn-reveal" id="btn-reveal" onclick="revealAnswer()">👁️ Zobrazit odpověď</button>
+    <div class="mini-sb" id="mini-sb"></div>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+// ═══════════════════════════ STATE ═══════════════════════════
+const COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c'];
+const DEF_NAMES = ['Tým Červení','Tým Modří','Tým Zelení','Tým Oranžoví','Tým Fialový','Tým Tyrkysový'];
+
+let G = {
+  teams: [],       // [{name, score}]
+  cats: [],        // string[]  max 6
+  questions: [],   // [{cat, q, a, pts, img, used}]
+  curQ: null,      // index into questions
+  fileLoaded: false,
+};
+
+// ═══════════════════════════ INIT ═══════════════════════════
+function init() {
+  initTeams(2);
+  const ua = document.getElementById('upload-area');
+  ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('dragover'); });
+  ua.addEventListener('dragleave', () => ua.classList.remove('dragover'));
+  ua.addEventListener('drop', e => { e.preventDefault(); ua.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+  document.getElementById('file-input').addEventListener('change', e => handleFile(e.target.files[0]));
+}
+
+// ═══════════════════════════ TEAMS ═══════════════════════════
+function initTeams(n) {
+  G.teams = Array.from({length:n}, (_,i) => ({name:DEF_NAMES[i], score:0}));
+  renderTeamInputs();
+  updateTeamBar();
+}
+
+function renderTeamInputs() {
+  document.getElementById('teams-grid').innerHTML = G.teams.map((t,i) => `
+    <div class="team-card">
+      <div class="team-card-label">
+        <span class="color-dot" style="background:${COLORS[i]}"></span>Tým ${i+1}
+      </div>
+      <input type="text" value="${esc(t.name)}" maxlength="22"
+        oninput="G.teams[${i}].name=this.value; syncAllScores();">
+    </div>`).join('');
+}
+
+function addTeam() {
+  if (G.teams.length >= 6) return;
+  const i = G.teams.length;
+  G.teams.push({name:DEF_NAMES[i], score:0});
+  renderTeamInputs(); updateTeamBar();
+}
+function removeTeam() {
+  if (G.teams.length <= 2) return;
+  G.teams.pop();
+  renderTeamInputs(); updateTeamBar();
+}
+function updateTeamBar() {
+  document.getElementById('btn-add').disabled = G.teams.length >= 6;
+  document.getElementById('btn-rem').disabled = G.teams.length <= 2;
+  document.getElementById('team-count').textContent = `${G.teams.length} / 6 týmů`;
+}
+
+// ═══════════════════════════ FILE HANDLING ═══════════════════════════
+function handleFile(file) {
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (['xlsx','xls'].includes(ext)) {
+    if (typeof XLSX === 'undefined') {
+      showFileStatus('err','📶 Excel není dostupný offline. Použijte CSV nebo zapněte internet.','');
+      return;
+    }
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const wb = XLSX.read(e.target.result, {type:'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        parseRows(XLSX.utils.sheet_to_json(ws, {header:1, defval:''}), file.name);
+      } catch(err) { showFileStatus('err','❌ Chyba čtení souboru: '+err.message,''); }
+    };
+    r.readAsArrayBuffer(file);
+  } else if (ext === 'csv') {
+    const r = new FileReader();
+    r.onload = e => parseRows(csvParse(e.target.result), file.name);
+    r.readAsText(file, 'UTF-8');
+  } else {
+    showFileStatus('err','❌ Nepodporovaný formát. Použijte .xlsx nebo .csv','');
+  }
+}
+
+function csvParse(text) {
+  return text.split(/\r?\n/).map(line => {
+    const row=[]; let cur='', q=false;
+    for (let i=0;i<line.length;i++) {
+      const c=line[i];
+      if (c==='"') q=!q;
+      else if (c===',' && !q) { row.push(cur.trim()); cur=''; }
+      else cur+=c;
+    }
+    row.push(cur.trim()); return row;
+  });
+}
+
+function parseRows(rows, filename) {
+  const data = rows.slice(1).filter(r => r.some(c => String(c).trim()));
+  if (!data.length) { showFileStatus('err','❌ Soubor neobsahuje žádné otázky.',''); return; }
+
+  const qs = []; const catSet = new Set();
+  for (const r of data) {
+    const cat  = String(r[0]||'').trim();
+    const q    = String(r[1]||'').trim();
+    const a    = String(r[2]||'').trim();
+    const pts  = parseInt(String(r[3]||'100').replace(/\D/g,''))||100;
+    const img  = String(r[4]||'').trim();
+    if (!cat||!q||!a) continue;
+    catSet.add(cat);
+    qs.push({cat,q,a,pts,img,used:false});
+  }
+
+  if (!qs.length) { showFileStatus('err','❌ Žádné platné otázky. Zkontrolujte formát.',''); return; }
+  const cats = [...catSet].slice(0,6);
+  if (catSet.size > 6) toast(`⚠️ Celkem ${catSet.size} kategorií – zobrazuje se prvních 6.`,'warn');
+
+  G.cats = cats;
+  G.questions = qs.filter(q => cats.includes(q.cat));
+  G.fileLoaded = true;
+  showFileStatus('ok', filename, `${G.questions.length} otázek | ${cats.length} kategorií: ${cats.join(' · ')}`);
+  document.getElementById('btn-start').disabled = false;
+}
+
+function showFileStatus(type, name, sub) {
+  const el = document.getElementById('file-status');
+  el.className = 'file-status ' + type;
+  el.style.display = 'flex';
+  document.getElementById('fs-icon').textContent = type==='ok' ? '✅' : '❌';
+  document.getElementById('fs-name').textContent = name;
+  document.getElementById('fs-sub').textContent = sub;
+}
+
+// ═══════════════════════════ TEMPLATE ═══════════════════════════
+function downloadTemplate() {
+  const csv = `Kategorie,Otázka,Odpověď,Body,Obrázek
+Zeměpis,Jaké je hlavní město České republiky?,Praha,100,
+Zeměpis,Která řeka protéká Prahou?,Vltava,200,
+Zeměpis,Jaká hora je nejvyšší v ČR?,Sněžka,300,https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Snezka.jpg/320px-Snezka.jpg
+Zeměpis,Ve které oblasti leží Český ráj?,Liberecký kraj,400,
+Zeměpis,Jak se jmenuje největší přehrada v ČR?,Lipno,500,
+Historie,Kdy vznikla samostatná Česká republika?,1. ledna 1993,100,
+Historie,Kdo byl prvním prezidentem ČR?,Václav Havel,200,
+Historie,V jakém roce proběhla Sametová revoluce?,1989,300,
+Historie,Ve kterém roce byl Karel IV. korunován jako český král?,1347,400,
+Historie,Jak se jmenovalo první Československo – rok vzniku?,1918,500,
+Příroda,Jak se jmenuje největší národní park v ČR?,Šumava,100,
+Příroda,Jaký je národní strom Čechů?,Lípa,200,
+Příroda,Jak se jmenuje největší jeskyně v ČR?,Amatérská jeskyně,300,
+Příroda,Kolik přibližně druhů netopýrů žije v ČR?,přes 25 druhů,400,
+Příroda,Jaký je nejvzácnější dravec hnízdící v ČR?,Orel mořský,500,
+Kultura,Kdo napsal Babičku?,Božena Němcová,100,
+Kultura,Kdo složil Slovanské tance?,Antonín Dvořák,200,
+"Kultura","Jak se jmenuje opera, která zobrazuje postavu Rusalky?","Rusalka (Dvořák)",300,
+Kultura,Ve kterém roce bylo otevřeno Národní divadlo?,1881,400,
+Kultura,Kdo napsal román Osudy dobrého vojáka Švejka?,Jaroslav Hašek,500,
+Sport,Který český hokejista je držitelem Stanley Cupu ze zámoří?,Dominik Hašek / Jaromír Jágr,100,
+Sport,V jakém sportu získalo Československo zlatou medaili na OH 1980?,Hokej,200,
+Sport,Kde se nachází slavný cyklistický závod Okolo Čech?,Česká republika,300,
+Sport,Která hráčka tenisu reprezentuje ČR a vyhrála Wimbledon vícekrát?,Martina Navrátilová,400,
+Sport,Jaký klub je nejúspěšnějším v české ligové fotbalové historii?,AC Sparta Praha,500,
+Zajímavosti,Jaká je nejoblíbenější česká polévka?,Svíčková nebo česnečka,100,
+Zajímavosti,Kolik lokalit UNESCO se nachází v ČR?,16 lokalit,200,
+Zajímavosti,Jak zní plný název největšího českého hradu?,Hrad Karlštejn,300,
+Zajímavosti,Kdy se slaví Státní svátek – Den české státnosti?,28. října,400,
+Zajímavosti,Jak se česky říká oblíbenému nápoji Čechů?,Pivo,500,`;
+  const BOM = '\uFEFF';
+  const blob = new Blob([BOM+csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vzor_otazky.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('📥 Vzorový soubor stažen','ok');
+}
+
+// ═══════════════════════════ GAME START ═══════════════════════════
+function startGame() {
+  // sync names from inputs
+  document.querySelectorAll('#teams-grid input').forEach((inp,i) => {
+    G.teams[i].name = inp.value || DEF_NAMES[i];
+    G.teams[i].score = 0;
+  });
+  G.questions.forEach(q => q.used = false);
+  showScreen('board-screen');
+  renderBoard();
+}
+
+function confirmNewGame() {
+  if (confirm('Opravdu chcete začít novou hru? Skóre bude vymazáno.')) {
+    G.teams.forEach(t => t.score = 0);
+    G.questions.forEach(q => q.used = false);
+    showScreen('setup-screen');
+  }
+}
+
+// ═══════════════════════════ BOARD ═══════════════════════════
+function renderBoard() {
+  renderScoreboard('scoreboard');
+  const grid = document.getElementById('q-grid');
+  const numCats = G.cats.length;
+  grid.style.gridTemplateColumns = `repeat(${numCats}, 1fr)`;
+  grid.innerHTML = '';
+
+  // Category headers
+  G.cats.forEach((cat, ci) => {
+    const h = document.createElement('div');
+    h.className = 'cat-header';
+    h.style.cssText = `background:${COLORS[ci]}22;border-color:${COLORS[ci]};color:${COLORS[ci]};`;
+    h.textContent = cat;
+    grid.appendChild(h);
+  });
+
+  // Question tiles – group by cat, sort by pts
+  const bycat = {};
+  G.cats.forEach(c => { bycat[c] = G.questions.filter(q => q.cat===c).sort((a,b)=>a.pts-b.pts); });
+  const maxRows = Math.max(...G.cats.map(c => bycat[c].length));
+
+  for (let row=0; row<maxRows; row++) {
+    G.cats.forEach((cat, ci) => {
+      const qs = bycat[cat];
+      const q  = qs[row];
+      const tile = document.createElement('div');
+      if (q) {
+        const idx = G.questions.indexOf(q);
+        tile.className = 'q-tile' + (q.used ? ' used' : '');
+        tile.style.cssText = q.used
+          ? ''
+          : `color:${COLORS[ci]};border-color:${COLORS[ci]}44;`;
+        tile.innerHTML = q.used ? '✓' : `<span>${q.pts}</span>`;
+        if (!q.used) tile.onclick = () => openQuestion(idx);
+      } else {
+        tile.className = 'q-tile empty';
+      }
+      grid.appendChild(tile);
+    });
+  }
+}
+
+function renderScoreboard(id) {
+  document.getElementById(id).innerHTML = G.teams.map((t,i) => {
+    const c = COLORS[i];
+    return `
+      <div class="score-card" style="border-color:${c}55;">
+        <div class="t-name" style="color:${c};">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:5px;"></span>
+          ${esc(t.name)}
+        </div>
+        <div class="t-score" id="sc-${id}-${i}" style="color:${c};">${t.score}</div>
+        <div class="t-ctrl">
+          <button class="t-btn minus" onclick="adj(${i},-1,'${id}')">−</button>
+          <input type="number" class="t-amt" id="amt-${id}-${i}" value="${defaultAmt()}" min="0" max="9999">
+          <button class="t-btn plus"  onclick="adj(${i},+1,'${id}')">+</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function defaultAmt() {
+  // Use current question points if on question screen
+  return (G.curQ !== null ? G.questions[G.curQ].pts : 100);
+}
+
+function adj(teamIdx, dir, sbId) {
+  const amt = parseInt(document.getElementById(`amt-${sbId}-${teamIdx}`)?.value)||0;
+  G.teams[teamIdx].score += dir * amt;
+  syncAllScores();
+  toast(`${dir>0?'+':''}${dir*amt} bodů → ${esc(G.teams[teamIdx].name)}`, dir>0?'ok':'err');
+}
+
+function syncAllScores() {
+  G.teams.forEach((t,i) => {
+    ['scoreboard','mini-sb'].forEach(sbId => {
+      const el = document.getElementById(`sc-${sbId}-${i}`);
+      if (el) {
+        el.textContent = t.score;
+        el.classList.remove('flash');
+        void el.offsetWidth; // reflow
+        el.classList.add('flash');
+      }
+    });
+  });
+}
+
+// ═══════════════════════════ QUESTION ═══════════════════════════
+function openQuestion(idx) {
+  G.curQ = idx;
+  const q = G.questions[idx];
+  const ci = G.cats.indexOf(q.cat);
+  const c  = COLORS[ci];
+
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-cat').style.cssText = `background:${c}22;color:${c};border:1px solid ${c}55;`;
+  document.getElementById('q-pts').textContent = q.pts + ' bodů';
+  document.getElementById('q-text').textContent = q.q;
+
+  const img = document.getElementById('q-img');
+  if (q.img) { img.src = q.img; img.style.display = 'block'; }
+  else        { img.style.display = 'none'; img.src = ''; }
+
+  document.getElementById('answer-box').style.display = 'none';
+  document.getElementById('btn-reveal').classList.remove('hidden');
+  document.getElementById('btn-reveal').style.display = '';
+
+  // Mini scoreboard with current pts pre-filled in amount
+  const miniSb = document.getElementById('mini-sb');
+  miniSb.innerHTML = G.teams.map((t,i) => {
+    const tc = COLORS[i];
+    return `
+      <div class="mini-card" style="border-color:${tc}55;">
+        <span class="mini-name" style="color:${tc};">${esc(t.name)}</span>
+        <div class="mini-ctrl">
+          <button class="t-btn minus" onclick="adj(${i},-1,'mini-sb')">−</button>
+          <input type="number" class="t-amt" id="amt-mini-sb-${i}" value="${q.pts}" min="0" max="9999">
+          <button class="t-btn plus"  onclick="adj(${i},+1,'mini-sb')">+</button>
+        </div>
+        <span class="mini-score" id="sc-mini-sb-${i}" style="color:${tc};">${t.score}</span>
+      </div>`;
+  }).join('');
+
+  showScreen('question-screen');
+}
+
+function revealAnswer() {
+  const q = G.questions[G.curQ];
+  document.getElementById('q-ans').textContent = q.a;
+  document.getElementById('answer-box').style.display = 'block';
+  document.getElementById('btn-reveal').classList.add('hidden');
+  q.used = true;
+}
+
+function backToBoard() {
+  showScreen('board-screen');
+  renderBoard(); // refresh to mark used tiles
+}
+
+// ═══════════════════════════ UTILS ═══════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer = null;
+function toast(msg, type='ok') {
+  const prev = document.querySelector('.toast');
+  if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ═══════════════════════════ BOOT ═══════════════════════════
+init();
+</script>
+</body>
+</html>
