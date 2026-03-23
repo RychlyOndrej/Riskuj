@@ -1,6 +1,6 @@
 # Riskuj 🇨🇿
 
-Kvízová hra inspirovaná pořadem **Máme rádi Česko** pro 2–6 týmů. Aplikace běží kompletně offline v prohlížeči – žádný server, žádná instalace.
+Kvízová hra inspirovaná pořadem **Máme rádi Česko-desková hra** pro 2–6 týmů. Aplikace běží kompletně offline v prohlížeči – žádný server, žádná instalace.
 
 ## Spuštění
 
