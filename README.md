@@ -1,32 +1,56 @@
-# Riskuj 🇨🇿
+# 🎲 Riskuj
 
-Kvízová hra inspirovaná pořadem **Máme rádi Česko-desková hra** pro 2–6 týmů. Aplikace běží kompletně offline v prohlížeči – žádný server, žádná instalace.
+A dynamic, interactive quiz game inspired by the popular **Máme rádi Česko** show. Designed for teams of 2–6 players, the application provides a fully offline, browser-based experience—no installation or server required.
 
-## Spuštění
+## 🎮 Game Overview
 
-Stáhněte `index.html` a otevřete ho v prohlížeči (dvojklik).
+Players compete in a vibrant, colored grid representing up to 6 different categories. The game features a user-friendly interface optimized for projection, making it perfect for group events and interactive sessions.
 
-## Funkce
+## ✨ Key Features
 
-- 📂 Načítání otázek z **Excel (.xlsx)** nebo **CSV** souboru
-- 👥 **2–6 týmů** s vlastními názvy
-- 🗂️ Až **6 kategorií** – barevná mřížka s body
-- 🖼️ Podpora **obrázků** u otázek (URL nebo lokální cesta)
-- 🎯 Ruční správa skóre pomocí **+/−** tlačítek
-- 🎨 Tmavý design optimalizovaný pro **promítání**
+- **Multi-Category Grid**: Support for up to 6 distinct categories, each with its own color and point value.
+- **Team Management**: Supports 2–6 teams with custom names.
+- **Interactive Scoring**: Easy manual score management using dedicated `+` and `-` buttons.
+- **Rich Content**: Support for high-quality images alongside quiz questions.
+- **Offline Performance**: Runs entirely in your browser for reliable performance anywhere.
+- **Optimized for Projection**: A sleek dark theme designed to look great on large screens.
 
-## Formát souboru s otázkami
+## 📂 Question Format (CSV/Excel)
 
-| Sloupec | Popis | Příklad |
-|---|---|---|
-| Kategorie | Název kategorie (max 6) | `Zeměpis` |
-| Otázka | Text otázky | `Hlavní město ČR?` |
-| Odpověď | Správná odpověď | `Praha` |
-| Body | Bodová hodnota | `100` |
-| Obrázek | URL nebo cesta (nepovinné) | `https://...` |
+The game is data-driven, allowing for easy content updates via Excel (.xlsx) or CSV files:
 
-Vzorový soubor `vzor_otazky.csv` obsahuje 30 otázek v 6 kategoriích.
+| Column | Description | Example |
+| :--- | :--- | :--- |
+| **Category** | Name of the category (max 6) | `Geography` |
+| **Question** | The text of the question | `What is the capital of Czechia?` |
+| **Answer** | The correct answer | `Prague` |
+| **Points** | Point value for the answer | `100` |
+| **Image** | URL or local path (optional) | `https://...` |
 
-## Screenshot
+*The package includes a sample file `vzor_otazky.csv` with 30 questions across 6 categories.*
 
-![Hlavní obrazovka](screenshot.png)
+## 🚀 Quick Start
+
+1. **Download**: Get the project folder.
+2. **Run**: Open `index.html` in any modern web browser.
+3. **Customize**: Replace the sample file with your own question data.
+
+## 🛠 Tech Stack
+
+- **Core**: JavaScript (Vanilla)
+- **Styling**: CSS3
+- **Data Support**: Excel (.xlsx), CSV
+- **Deployment**: Static HTML (No backend required)
+
+---
+
+## 📂 Project Structure
+
+```text
+Riskuj/
+├── index.html          # Main application entry
+├── style.css           # Game design and layout
+├── script.js           # Game logic
+├── NAVOD.md            # Official game rules
+└── vzor_otazky.csv     # Sample question file
+```
